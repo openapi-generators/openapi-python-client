@@ -13,6 +13,7 @@ from typing import Any
 import httpcore2
 import httpx2
 from jinja2 import BaseLoader, ChoiceLoader, Environment, FileSystemLoader, PackageLoader
+from packaging.version import Version
 from ruamel.yaml import YAML
 from ruamel.yaml.error import YAMLError
 
@@ -96,6 +97,7 @@ class Project:
         )
 
         self.env.filters.update(TEMPLATE_FILTERS)
+        self.env.filters["validate_package_version"] = self._validate_package_version
         self.env.globals.update(
             config=config,
             strings=strings,
@@ -200,6 +202,24 @@ class Project:
         git_ignore_path = self.project_dir / ".gitignore"
         git_ignore_template = self.env.get_template(".gitignore.jinja")
         git_ignore_path.write_text(git_ignore_template.render(), encoding=self.config.file_encoding)
+
+    def _validate_package_version(self, version: UntrustedString) -> UntrustedString:
+        # The stock metadata templates call this when they write the version field.
+        package_version = version.get_untrusted_value()
+        try:
+            Version(package_version)
+        except ValueError:
+            self.errors.append(
+                GeneratorError(
+                    level=ErrorLevel.WARNING,
+                    header="Invalid Python package version",
+                    detail=(
+                        f"The generated package version {package_version!r} could not be parsed as a PEP 440 version. "
+                        "Set package_version_override in the generator config before building or installing the client."
+                    ),
+                )
+            )
+        return version
 
     def _build_pyproject_toml(self) -> None:
         template = "pyproject.toml.jinja"

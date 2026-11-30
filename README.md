@@ -154,11 +154,13 @@ field_prefix: attr_
 ### package_version_override
 
 Specify the package version of the generated client. If unset, the client will use the version of the OpenAPI spec.
+The built-in package metadata expects a [PEP 440](https://peps.python.org/pep-0440/) version.
+If the generator warns about the API version, set this override to a valid Python package version before building or installing the client.
 
 Example:
 
 ```yaml
-package_version_override: 1.2.3
+package_version_override: "1.2.3"
 ```
 
 ### post_hooks

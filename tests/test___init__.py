@@ -15,7 +15,7 @@ def make_project(config: Config) -> Project:
             title=UntrustedString("My API Client"),
             description=None,
             models=[],
-            version="",
+            version=UntrustedString("1.0"),
             errors=[],
             endpoint_collections_by_tag={},
             enums=[],
