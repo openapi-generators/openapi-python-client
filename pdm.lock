@@ -5,7 +5,7 @@
 groups = ["default", "dev"]
 strategy = ["inherit_metadata"]
 lock_version = "4.5.1"
-content_hash = "sha256:c5878d921aec4583fa4ebeecc159abecf4dc07f3de1196996f3622e7ce8aeddf"
+content_hash = "sha256:b77c384ba05e0ea5702da85483f3cfc4ecff38ab226bce7621debd7e718f80f1"
 
 [[metadata.targets]]
 requires_python = "~=3.11"
@@ -942,7 +942,7 @@ name = "packaging"
 version = "26.3"
 requires_python = ">=3.9"
 summary = "Core utilities for Python packages"
-groups = ["dev"]
+groups = ["default", "dev"]
 files = [
     {file = "packaging-26.3-py3-none-any.whl", hash = "sha256:d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c"},
     {file = "packaging-26.3.tar.gz", hash = "sha256:94edc256424af38762eb31306eed28beb9f0efc50a8837492c9d6fd6004aed79"},

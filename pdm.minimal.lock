@@ -5,7 +5,7 @@
 groups = ["default", "dev"]
 strategy = ["direct_minimal_versions", "inherit_metadata"]
 lock_version = "4.5.1"
-content_hash = "sha256:de20848bca14d9110490150f1bf7f5e0d46935896a5c89d5fd353e9fcad3baa3"
+content_hash = "sha256:b77c384ba05e0ea5702da85483f3cfc4ecff38ab226bce7621debd7e718f80f1"
 
 [[metadata.targets]]
 requires_python = "~=3.11"
@@ -521,13 +521,13 @@ files = [
 
 [[package]]
 name = "packaging"
-version = "26.3"
-requires_python = ">=3.9"
+version = "23.2"
+requires_python = ">=3.7"
 summary = "Core utilities for Python packages"
-groups = ["dev"]
+groups = ["default", "dev"]
 files = [
-    {file = "packaging-26.3-py3-none-any.whl", hash = "sha256:d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c"},
-    {file = "packaging-26.3.tar.gz", hash = "sha256:94edc256424af38762eb31306eed28beb9f0efc50a8837492c9d6fd6004aed79"},
+    {file = "packaging-23.2-py3-none-any.whl", hash = "sha256:8c491190033a9af7e1d931d0b5dacc2ef47509b34dd0de67ed209b5203fc88c7"},
+    {file = "packaging-23.2.tar.gz", hash = "sha256:048fb0e9405036518eaaf48a55953c750c11e1a1b68e0dd1a9d62ed0c092cfc5"},
 ]
 
 [[package]]
