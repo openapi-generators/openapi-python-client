@@ -15,6 +15,7 @@ from .bodies import Body, body_from_data
 from .errors import GeneratorError, ParseError, PropertyError
 from .properties import (
     Class,
+    ConstProperty,
     EnumProperty,
     LiteralEnumProperty,
     ModelProperty,
@@ -302,7 +303,13 @@ class Endpoint:
 
             schemas = new_schemas
 
-            location_error = prop.validate_location(param.param_in)
+            # The header renderer can send a direct string constant as-is.
+            string_const_header = (
+                param.param_in == oai.ParameterLocation.HEADER
+                and isinstance(prop, ConstProperty)
+                and isinstance(prop.value.raw_value, str)
+            )
+            location_error = None if string_const_header else prop.validate_location(param.param_in)
             if location_error is not None:
                 location_error.data = param
                 return location_error, schemas, parameters

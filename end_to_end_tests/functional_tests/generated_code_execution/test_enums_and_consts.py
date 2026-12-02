@@ -1,5 +1,6 @@
 from typing import Literal
 
+import httpx2
 import pytest
 
 from end_to_end_tests.functional_tests.helpers import (
@@ -271,6 +272,58 @@ class TestConst:
     def test_invalid_int(self, MyModel):
         with pytest.raises(ValueError):
             MyModel.from_dict({"mustBeThirty": 29})
+
+
+@with_generated_client_fixture(
+    """
+paths:
+  /items:
+    get:
+      operationId: listItems
+      parameters:
+        - name: X-Version
+          in: header
+          required: true
+          schema: {type: string, const: "1.0"}
+      responses:
+        "204": {description: No content}
+  /orders:
+    get:
+      operationId: listOrders
+      parameters:
+        - $ref: "#/components/parameters/VersionHeader"
+      responses:
+        "204": {description: No content}
+components:
+  parameters:
+    VersionHeader:
+      name: X-Version
+      in: header
+      schema: {type: string, const: "2.0"}
+""",
+    extra_args=["--fail-on-warning"],
+)
+@with_generated_code_imports(".client.Client")
+class TestConstHeaders:
+    @pytest.mark.parametrize(
+        ("operation", "path", "version"),
+        [
+            ("list_items", "/items", "1.0"),
+            ("list_orders", "/orders", "2.0"),
+            ("list_orders", "/orders", None),
+        ],
+    )
+    def test_sends_string_const_headers(self, generated_client, Client, operation, path, version):
+        def handler(request: httpx2.Request) -> httpx2.Response:
+            assert request.url.path == path
+            assert request.headers.get("X-Version") == version
+            return httpx2.Response(204)
+
+        endpoint = generated_client.import_module(f".api.default.{operation}")
+        kwargs = {"x_version": version} if version is not None else {}
+        with Client(base_url="http://test", httpx_args={"transport": httpx2.MockTransport(handler)}) as client:
+            response = endpoint.sync_detailed(client=client, **kwargs)
+        assert response.status_code == 204
 
 
 # The following tests of literal enums use basically the same specs as the tests above, but
