@@ -132,3 +132,24 @@ components:
 """
         )
         assert "Duplicate key X in enum" in str(result.exception)
+
+
+def test_string_const_in_mixed_header_union_warns():
+    result = inline_spec_should_fail(
+        """
+paths:
+  /items:
+    get:
+      parameters:
+        - name: X-Version
+          in: header
+          schema:
+            oneOf:
+              - {type: string, const: stable}
+              - {type: integer}
+      responses:
+        "204": {description: No content}
+""",
+        extra_args=["--fail-on-warning"],
+    )
+    assert "is not allowed in header" in result.stderr
