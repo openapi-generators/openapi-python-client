@@ -1,9 +1,70 @@
+from uuid import UUID
+
+import pytest
+
 from end_to_end_tests.functional_tests.helpers import (
     assert_model_decode_encode,
     assert_model_property_type_hint,
     with_generated_client_fixture,
     with_generated_code_imports,
 )
+
+
+@with_generated_client_fixture(
+    """
+components:
+  schemas:
+    Child:
+      type: object
+      required: [id]
+      properties:
+        id: {type: string, format: uuid}
+    Thing:
+      type: object
+      required: [child]
+      properties:
+        child:
+          anyOf:
+            - $ref: "#/components/schemas/Child"
+            - type: "null"
+    OptionalThing:
+      type: object
+      properties:
+        child:
+          oneOf:
+            - type: "null"
+            - $ref: "#/components/schemas/Child"
+    MixedThing:
+      type: object
+      required: [child]
+      properties:
+        child:
+          anyOf:
+            - $ref: "#/components/schemas/Child"
+            - type: "null"
+            - type: string
+"""
+)
+@with_generated_code_imports(".models.Child", ".models.Thing", ".models.OptionalThing", ".models.MixedThing")
+class TestNullableModel:
+    def test_valid_nullable_models_round_trip(self, Child, Thing, OptionalThing, MixedThing):
+        value = UUID("89d81c74-f6f5-46d6-a9d5-6dbc084d04aa")
+        for model in (Thing, OptionalThing, MixedThing):
+            assert_model_decode_encode(model, {"child": {"id": str(value)}}, model(child=Child(id=value)))
+            assert_model_decode_encode(model, {"child": None}, model(child=None))
+        assert_model_decode_encode(OptionalThing, {}, OptionalThing())
+        assert_model_decode_encode(MixedThing, {"child": "external"}, MixedThing(child="external"))
+        assert_model_property_type_hint(Thing, "child", "Child | None")
+        assert_model_property_type_hint(OptionalThing, "child", "Child | None | Unset")
+
+    @pytest.mark.parametrize(
+        ("child", "error"),
+        [({}, KeyError), ({"id": "invalid"}, ValueError), ("external", TypeError), (7, TypeError)],
+    )
+    def test_invalid_nested_model_raises(self, Thing, OptionalThing, child, error):
+        for model in (Thing, OptionalThing):
+            with pytest.raises(error):
+                model.from_dict({"child": child})
 
 
 @with_generated_client_fixture(

@@ -9,7 +9,7 @@ def _parse_{{ property.python_name }}(data: object) -> {{ property.get_type_stri
         return data
     {% endif %}
     {% set ns = namespace(contains_unmodified_properties = false) %}
-    {% for inner_property in property.inner_properties %}
+    {% for inner_property in property.get_construct_properties() %}
     {% import "property_templates/" + inner_property.template as inner_template %}
         {% if not inner_template.construct %}
             {% set ns.contains_unmodified_properties = true %}

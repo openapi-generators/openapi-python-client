@@ -373,15 +373,11 @@ class AModel:
         def _parse_nullable_model(data: object) -> ModelWithUnionProperty | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                nullable_model_type_1 = ModelWithUnionProperty.from_dict(data)
+            if not isinstance(data, dict):
+                raise TypeError()
+            nullable_model_type_1 = ModelWithUnionProperty.from_dict(data)
 
-                return nullable_model_type_1
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ModelWithUnionProperty | None, data)
+            return nullable_model_type_1
 
         nullable_model = _parse_nullable_model(d.pop("nullable_model"))
 
@@ -497,15 +493,11 @@ class AModel:
                 return data
             if isinstance(data, Unset):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                not_required_nullable_model_type_1 = ModelWithUnionProperty.from_dict(data)
+            if not isinstance(data, dict):
+                raise TypeError()
+            not_required_nullable_model_type_1 = ModelWithUnionProperty.from_dict(data)
 
-                return not_required_nullable_model_type_1
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ModelWithUnionProperty | None | Unset, data)
+            return not_required_nullable_model_type_1
 
         not_required_nullable_model = _parse_not_required_nullable_model(d.pop("not_required_nullable_model", UNSET))
 
