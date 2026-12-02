@@ -10,6 +10,7 @@ from ... import Config, strings
 from ... import schema as oai
 from ...strings import PythonIdentifier
 from ..errors import ParseError, PropertyError
+from .none import NoneProperty
 from .protocol import PropertyProtocol, Value, convert_example
 from .schemas import Schemas
 
@@ -173,6 +174,18 @@ class UnionProperty(PropertyProtocol):
         if not self.required:
             type_strings.add(strings.PythonCode("Unset"))
         return type_strings
+
+    def get_construct_properties(self) -> list[PropertyProtocol]:
+        """Use the normal model parser after the generated null check."""
+        from .model_property import ModelProperty  # noqa: PLC0415
+
+        if len(self.inner_properties) == 2:
+            first, second = self.inner_properties
+            if isinstance(first, NoneProperty):
+                first, second = second, first
+            if isinstance(first, ModelProperty) and isinstance(second, NoneProperty):
+                return [first]
+        return self.inner_properties
 
     def get_type_string(
         self,

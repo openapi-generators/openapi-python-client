@@ -273,15 +273,11 @@ class BodyUploadFileTestsUploadPost:
         def _parse_some_nullable_object(data: object) -> BodyUploadFileTestsUploadPostSomeNullableObject | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                some_nullable_object_type_0 = BodyUploadFileTestsUploadPostSomeNullableObject.from_dict(data)
+            if not isinstance(data, dict):
+                raise TypeError()
+            some_nullable_object_type_0 = BodyUploadFileTestsUploadPostSomeNullableObject.from_dict(data)
 
-                return some_nullable_object_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(BodyUploadFileTestsUploadPostSomeNullableObject | None, data)
+            return some_nullable_object_type_0
 
         some_nullable_object = _parse_some_nullable_object(d.pop("some_nullable_object"))
 
