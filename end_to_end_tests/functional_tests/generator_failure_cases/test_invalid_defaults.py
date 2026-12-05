@@ -16,6 +16,9 @@ components:
     WithBadIntAsOther:
       properties:
         badInt: {"type": "integer", "default": true}
+    WithInfiniteInt:
+      properties:
+        badInt: {"type": "integer", "default": .inf}
     WithBadFloatAsString:
       properties:
         badInt: {"type": "number", "default": "not a number"}
@@ -71,6 +74,7 @@ class TestInvalidDefaultValues:
             ("WithBadBoolean", "Invalid boolean value"),
             ("WithBadIntAsString", "Invalid int value"),
             ("WithBadIntAsOther", "Invalid int value"),
+            ("WithInfiniteInt", "Invalid int value"),
             ("WithBadFloatAsString", "Invalid float value"),
             ("WithBadFloatAsOther", "Cannot convert True to a float"),
             ("WithBadDateAsString", "Invalid date"),
