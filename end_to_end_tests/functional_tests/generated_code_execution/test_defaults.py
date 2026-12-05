@@ -1,4 +1,5 @@
 import datetime
+import math
 import uuid
 
 from end_to_end_tests.functional_tests.helpers import (
@@ -113,3 +114,23 @@ components:
 class TestLiteralEnumDefaults:
     def test_default_value(self, MyModel):
         assert MyModel().enum_prop == "A"
+
+
+@with_generated_client_fixture(
+    """
+components:
+  schemas:
+    MyModel:
+      properties:
+        upper: {"type": "number", "default": .inf}
+        lower: {"type": "number", "default": "-Infinity"}
+        missing: {"type": "number", "default": .nan}
+"""
+)
+@with_generated_code_imports(".models.MyModel")
+class TestNonFiniteFloatDefaults:
+    def test_non_finite_defaults(self, MyModel):
+        instance = MyModel()
+        assert instance.upper == math.inf
+        assert instance.lower == -math.inf
+        assert math.isnan(instance.missing)

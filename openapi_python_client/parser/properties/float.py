@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from typing import Any, ClassVar
 
 from attr import define, field
@@ -62,11 +63,18 @@ class FloatProperty(PropertyProtocol):
         if isinstance(value, str):
             try:
                 parsed = float(value)
-                return Value(python_code=PythonCode(str(parsed)), raw_value=value)
             except ValueError:
                 return PropertyError(f"Invalid float value: {value}")
+            return Value(python_code=_float_code(parsed), raw_value=value)
         if isinstance(value, float):
-            return Value(python_code=PythonCode(str(value)), raw_value=value)
+            return Value(python_code=_float_code(value), raw_value=value)
         if isinstance(value, int) and not isinstance(value, bool):
             return Value(python_code=PythonCode(str(float(value))), raw_value=value)
         return PropertyError(f"Cannot convert {value} to a float")
+
+
+def _float_code(value: float) -> PythonCode:
+    # str() gives "inf" or "nan" for these, which are not valid Python names
+    if not math.isfinite(value):
+        return PythonCode(f'float("{value}")')
+    return PythonCode(str(value))
