@@ -430,7 +430,8 @@ class Endpoint:
             summary=data.summary if data.summary else UntrustedString(""),
             description=data.description if data.description else UntrustedString(""),
             name=name,
-            requires_security=bool(data.security),
+            # An empty security requirement ({}) in the list means anonymous access is allowed
+            requires_security=bool(data.security and {} not in data.security),
             tags=tags,
         )
 
