@@ -99,12 +99,20 @@ class LiteralEnumProperty(PropertyProtocol):
             return PropertyError(header=f"Unsupported enum type {value_type}", data=data), schemas
         value_list = cast(list[int] | list[str], unchecked_value_list)  # We checked this with all the value_types stuff
 
-        if len(value_list) < len(enum):  # Only one of the values was None, that becomes a union
+        # Null is also allowed if the type includes it, which is what `nullable: true` turns into
+        type_includes_null = isinstance(data.type, list) and DataType.NULL in data.type
+        if len(value_list) < len(enum) or type_includes_null:  # Null is a possible value, that becomes a union
+            non_null_type = data.type
+            if isinstance(non_null_type, list):
+                non_null_type = [item for item in non_null_type if item != DataType.NULL]
+                if len(non_null_type) == 1:
+                    non_null_type = non_null_type[0]
             data.oneOf = [
                 oai.Schema(type=DataType.NULL),
-                data.model_copy(update={"enum": value_list, "default": data.default}),
+                data.model_copy(update={"enum": value_list, "default": data.default, "type": non_null_type}),
             ]
             data.enum = None
+            data.type = None
             return UnionProperty.build(
                 data=data,
                 name=name,

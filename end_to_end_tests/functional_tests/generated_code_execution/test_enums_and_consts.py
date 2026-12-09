@@ -238,6 +238,64 @@ class TestNullableEnums:
 
 @with_generated_client_fixture(
     """
+openapi: 3.0.3
+components:
+  schemas:
+    MyNullableEnum:
+      type: string
+      enum: ["a", "b"]
+      nullable: true
+    MyModel:
+      properties:
+        inlineNullableEnumProp:
+          type: string
+          enum: ["a", "b"]
+          nullable: true
+        refNullableEnumProp: {"$ref": "#/components/schemas/MyNullableEnum"}
+"""
+)
+@with_generated_code_imports(
+    ".models.MyModel",
+    ".models.MyModelInlineNullableEnumPropType1",  # see comment in TestNullableEnums.test_nullable_enum_prop
+    ".models.MyNullableEnumType1",
+)
+class TestNullableKeywordEnums:
+    def test_nullable_keyword_on_enum(self, MyModel, MyModelInlineNullableEnumPropType1, MyNullableEnumType1):
+        assert_model_decode_encode(
+            MyModel,
+            {"inlineNullableEnumProp": "a"},
+            MyModel(inline_nullable_enum_prop=MyModelInlineNullableEnumPropType1.A),
+        )
+        assert_model_decode_encode(MyModel, {"inlineNullableEnumProp": None}, MyModel(inline_nullable_enum_prop=None))
+        assert_model_decode_encode(
+            MyModel, {"refNullableEnumProp": "b"}, MyModel(ref_nullable_enum_prop=MyNullableEnumType1.B)
+        )
+        assert_model_decode_encode(MyModel, {"refNullableEnumProp": None}, MyModel(ref_nullable_enum_prop=None))
+
+
+@with_generated_client_fixture(
+    """
+openapi: 3.0.3
+components:
+  schemas:
+    MyModel:
+      properties:
+        enumProp:
+          type: string
+          enum: ["a", "b"]
+          nullable: true
+""",
+    config="literal_enums: true",
+)
+@with_generated_code_imports(".models.MyModel")
+class TestNullableKeywordLiteralEnums:
+    def test_nullable_keyword_on_enum(self, MyModel):
+        assert_model_decode_encode(MyModel, {"enumProp": "a"}, MyModel(enum_prop="a"))
+        assert_model_decode_encode(MyModel, {"enumProp": None}, MyModel(enum_prop=None))
+
+
+@with_generated_client_fixture(
+    """
 components:
   schemas:
     MyModel:
