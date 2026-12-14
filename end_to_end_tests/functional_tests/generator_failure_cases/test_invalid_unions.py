@@ -1,4 +1,8 @@
-from end_to_end_tests.functional_tests.helpers import assert_bad_schema, with_generated_client_fixture
+from end_to_end_tests.functional_tests.helpers import (
+    assert_bad_schema,
+    inline_spec_should_fail,
+    with_generated_client_fixture,
+)
 
 
 @with_generated_client_fixture(
@@ -26,3 +30,24 @@ class TestUnionInvalidSchemas:
 
     def test_invalid_property(self, generated_client):
         assert_bad_schema(generated_client, "UnionWithMalformedVariant", "Invalid property in union")
+
+
+def test_date_in_mixed_header_union_is_not_allowed():
+    result = inline_spec_should_fail(
+        """
+paths:
+  /events:
+    get:
+      parameters:
+        - name: X-Since
+          in: header
+          schema:
+            anyOf:
+              - {type: string, format: date-time}
+              - {type: string}
+      responses:
+        "200": {description: OK}
+""",
+        extra_args=["--fail-on-warning"],
+    )
+    assert "is not allowed in header" in result.stderr

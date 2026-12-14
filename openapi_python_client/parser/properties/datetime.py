@@ -26,6 +26,10 @@ class DateTimeProperty(PropertyProtocol):
 
     _type_string: ClassVar[str] = "datetime.datetime"
     _json_type_string: ClassVar[str] = "str"
+    _allowed_locations: ClassVar[set[oai.ParameterLocation]] = {
+        *PropertyProtocol._allowed_locations,
+        oai.ParameterLocation.HEADER,
+    }
     template: ClassVar[str] = "datetime_property.py.jinja"
 
     @classmethod

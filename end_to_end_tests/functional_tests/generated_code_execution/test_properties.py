@@ -1,6 +1,7 @@
 import datetime
 import uuid
 
+import httpx2
 import pytest
 
 from end_to_end_tests.functional_tests.helpers import (
@@ -9,6 +10,49 @@ from end_to_end_tests.functional_tests.helpers import (
     with_generated_client_fixture,
     with_generated_code_imports,
 )
+
+
+@with_generated_client_fixture(
+    """
+paths:
+  /events:
+    get:
+      operationId: getEvents
+      parameters:
+        - name: X-Date
+          in: header
+          schema: {type: string, format: date}
+        - name: X-Since
+          in: header
+          schema: {type: string, format: date-time}
+      responses:
+        "200": {description: OK}
+"""
+)
+class TestDateHeaders:
+    def test_iso_format_and_omitted_headers(self, generated_client):
+        assert "is not allowed in header" not in generated_client.generator_result.stderr
+        Client = generated_client.import_symbol(".client", "Client")
+        get_events = generated_client.import_module(".api.default.get_events")
+        sent = []
+
+        def handler(request: httpx2.Request) -> httpx2.Response:
+            sent.append(request.headers)
+            return httpx2.Response(200)
+
+        client = Client(base_url="http://test", httpx_args={"transport": httpx2.MockTransport(handler)})
+        get_events.sync_detailed(
+            client=client,
+            x_date=datetime.date(2024, 2, 29),
+            x_since=datetime.datetime.fromisoformat("2024-02-29T03:04:05.123456+05:30"),
+        )
+        get_events.sync_detailed(client=client)
+
+        provided, omitted = sent
+        assert provided["X-Date"] == "2024-02-29"
+        assert provided["X-Since"] == "2024-02-29T03:04:05.123456+05:30"
+        assert "X-Date" not in omitted
+        assert "X-Since" not in omitted
 
 
 @with_generated_client_fixture(

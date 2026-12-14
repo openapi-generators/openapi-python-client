@@ -10,6 +10,8 @@ from ... import Config, strings
 from ... import schema as oai
 from ...strings import PythonIdentifier
 from ..errors import ParseError, PropertyError
+from .date import DateProperty
+from .datetime import DateTimeProperty
 from .protocol import PropertyProtocol, Value, convert_example
 from .schemas import Schemas
 
@@ -212,7 +214,14 @@ class UnionProperty(PropertyProtocol):
         from ..properties import Property  # noqa: PLC0415
 
         for inner_prop in self.inner_properties:
-            if evolve(cast(Property, inner_prop), required=self.required).validate_location(location) is not None:
+            # Header unions pass values through without calling each variant's transform_header.
+            date_header = location == oai.ParameterLocation.HEADER and isinstance(
+                inner_prop, DateProperty | DateTimeProperty
+            )
+            if (
+                date_header
+                or evolve(cast(Property, inner_prop), required=self.required).validate_location(location) is not None
+            ):
                 type_string = self.get_type_string().as_unembedded_code()
                 return ParseError(detail=f"{type_string} is not allowed in {location}")
         return None
