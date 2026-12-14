@@ -28,6 +28,10 @@ if not isinstance({{ source }}, Unset):
 {%- endif %}
 {% endmacro %}
 
+{% macro transform_header(source) %}
+{{ source }}.isoformat()
+{% endmacro %}
+
 {% macro multipart(property, source, name) %}
 files.append(({{ name }}, (None, {{ source }}.isoformat().encode(), "text/plain")))
 {% endmacro %}
