@@ -4,8 +4,20 @@ from urllib.parse import quote
 
 import httpx2
 
+{% set response_model = namespace(imported=false) %}
+{% for relative in endpoint.relative_imports %}
+    {% if relative.startswith("from ...models.") and relative.endswith(" import Response") %}
+        {% set response_model.imported = true %}
+    {% endif %}
+{% endfor %}
+{% set response_wrapper = "_types.Response" if response_model.imported else "Response" %}
 from ...client import AuthenticatedClient, Client
+{% if response_model.imported %}
+from ... import types as _types
+from ...types import UNSET
+{% else %}
 from ...types import Response, UNSET
+{% endif %}
 from ... import errors
 
 {% for relative in endpoint.relative_imports | sort %}
@@ -13,7 +25,8 @@ from ... import errors
 {% endfor %}
 
 {% from "endpoint_macros.py.jinja" import header_params, cookie_params, query_params,
-    arguments, client, kwargs, parse_response, docstring, body_to_kwarg %}
+    arguments, client, kwargs, parse_response, body_to_kwarg %}
+{% from "endpoint_macros.py.jinja" import docstring with context %}
 
 {% set return_string = endpoint.response_type() %}
 {% set parsed_responses = (endpoint.responses | length > 0) and return_string != PythonCode("Any") %}
@@ -95,8 +108,8 @@ def _parse_response(*, client: AuthenticatedClient | Client, response: httpx2.Re
     {% endif %}
 
 
-def _build_response(*, client: AuthenticatedClient | Client, response: httpx2.Response) -> Response[{{ return_string | as_unembedded_code }}]:
-    return Response(
+def _build_response(*, client: AuthenticatedClient | Client, response: httpx2.Response) -> {{ response_wrapper }}[{{ return_string | as_unembedded_code }}]:
+    return {{ response_wrapper }}(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
         headers=response.headers,
@@ -106,7 +119,7 @@ def _build_response(*, client: AuthenticatedClient | Client, response: httpx2.Re
 
 def sync_detailed(
     {{ arguments(endpoint) | indent(4) }}
-) -> Response[{{ return_string | as_unembedded_code }}]:
+) -> {{ response_wrapper }}[{{ return_string | as_unembedded_code }}]:
     {{ docstring(endpoint, return_string, is_detailed=true) | indent(4) }}
 
     kwargs = _get_kwargs(
@@ -132,7 +145,7 @@ def sync(
 
 async def asyncio_detailed(
     {{ arguments(endpoint) | indent(4) }}
-) -> Response[{{ return_string | as_unembedded_code }}]:
+) -> {{ response_wrapper }}[{{ return_string | as_unembedded_code }}]:
     {{ docstring(endpoint, return_string, is_detailed=true) | indent(4) }}
 
     kwargs = _get_kwargs(
