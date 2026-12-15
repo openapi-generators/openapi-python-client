@@ -1,9 +1,14 @@
+import ast
+from inspect import cleandoc
+from itertools import pairwise
+from pathlib import Path
 from typing import Any
 
 from end_to_end_tests.functional_tests.helpers import (
     with_generated_client_fixture,
     with_generated_code_import,
 )
+from end_to_end_tests.generated_client import generate_client
 
 
 class DocstringParser:
@@ -47,6 +52,32 @@ class TestSchemaDocstrings:
             "opt_str (str | Unset): This isn't necessary.",
             "undescribed_prop (str):",
         }
+
+
+def test_attribute_docstrings_preserve_examples():
+    config_path = Path(__file__).parents[2] / "docstrings_on_attributes.config.yml"
+    with generate_client(
+        openapi_document="docstrings_on_attributes.yml",
+        extra_args=[f"--config={config_path}", "--meta=none"],
+        output_path="attribute-docstrings-with-examples",
+    ) as generated_client:
+        model_path = generated_client.output_path / "models" / "model_with_description.py"
+        model = next(
+            node for node in ast.parse(model_path.read_text(encoding="utf-8")).body if isinstance(node, ast.ClassDef)
+        )
+
+    docstrings = {
+        declaration.target.id: cleandoc(docstring.value.value).strip()
+        for declaration, docstring in pairwise(model.body)
+        if isinstance(declaration, ast.AnnAssign)
+        and isinstance(declaration.target, ast.Name)
+        and isinstance(docstring, ast.Expr)
+        and isinstance(docstring.value, ast.Constant)
+        and isinstance(docstring.value.value, str)
+    }
+    assert ast.get_docstring(model) == "This is a nice model."
+    assert docstrings["prop_with_no_desc"] == r"Example: C:\data\example"
+    assert docstrings["prop_with_desc"] == 'A """quoted""" path C:\\pets.\n\nExample: C:\\pets\\"""sample"""'
 
 
 @with_generated_client_fixture(

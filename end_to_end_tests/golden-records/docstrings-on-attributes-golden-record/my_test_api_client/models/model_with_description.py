@@ -16,8 +16,11 @@ class ModelWithDescription:
     """This is a nice model."""
 
     prop_with_no_desc: str | Unset = UNSET
+    """ Example: C:\\data\\example """
     prop_with_desc: str | Unset = UNSET
-    """ This is a nice property. """
+    """ A \"\"\"quoted\"\"\" path C:\\pets.
+
+    Example: C:\\pets\\\"\"\"sample\"\"\" """
     prop_with_long_desc: str | Unset = UNSET
     """ It was the best of times, it was the worst of times, it was the age of wisdom, it was the age of
     foolishness,

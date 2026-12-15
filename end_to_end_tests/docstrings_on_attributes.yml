@@ -13,9 +13,11 @@ components:
       properties:
         propWithNoDesc:
           type: string
+          example: 'C:\data\example'
         propWithDesc:
           type: string
-          description: This is a nice property.
+          description: 'A """quoted""" path C:\pets.'
+          example: 'C:\pets\"""sample"""'
         propWithLongDesc:
           type: string
           description: |
