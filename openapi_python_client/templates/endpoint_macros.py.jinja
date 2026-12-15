@@ -188,7 +188,7 @@ Raises:
 
 Returns:
 {% if is_detailed %}
-    Response[{{ return_string | safe_for_docstring }}]
+    {{ response_wrapper | default('Response') | safe_for_docstring }}[{{ return_string | safe_for_docstring }}]
 {% else %}
     {{ return_string | safe_for_docstring }}
 {% endif %}
