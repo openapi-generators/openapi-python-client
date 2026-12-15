@@ -59,9 +59,11 @@ T = TypeVar("T", bound="{{ class_name }}")
 {% endmacro %}
 
 {% macro declare_property(property) %}
-{%- if config.docstrings_on_attributes and property.description -%}
+{%- if config.docstrings_on_attributes and (property.description or property.example) -%}
+{% set description = (property.description | safe_for_docstring) if property.description else "" %}
+{% set example = "Example: " ~ (property.example | safe_for_docstring) if property.example else "" %}
 {{ property.to_string() | as_unembedded_code }}
-{{ docstring(property.description | safe_for_docstring) | wordwrap(112) }}
+{{ docstring([description, example] | select | join("\n\n")) | wordwrap(112) }}
 {%- else -%}
 {{ property.to_string() | as_unembedded_code }}
 {%- endif -%}
