@@ -15,6 +15,39 @@ from end_to_end_tests.functional_tests.helpers import (
     """
 components:
   schemas:
+    Base:
+      type: object
+      required: [base_field]
+      properties:
+        base_field: {type: string}
+    Network:
+      type: object
+      allOf:
+        - $ref: "#/components/schemas/Base"
+      required: [network_id]
+      properties:
+        network_id: {type: integer}
+"""
+)
+@with_generated_code_imports(".models.Base", ".models.Network")
+class TestSingleAllOfWithSiblingProperties:
+    def test_keeps_base_and_derived_fields(self, Base, Network):
+        assert_model_decode_encode(Base, {"base_field": "b"}, Base(base_field="b"))
+        assert_model_decode_encode(
+            Network,
+            {"base_field": "b", "network_id": 7},
+            Network(base_field="b", network_id=7),
+        )
+
+    def test_requires_the_derived_field(self, Network):
+        with pytest.raises(KeyError, match="network_id"):
+            Network.from_dict({"base_field": "b"})
+
+
+@with_generated_client_fixture(
+    """
+components:
+  schemas:
     MyModel:
       type: object
       properties:
