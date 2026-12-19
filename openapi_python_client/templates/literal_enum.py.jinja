@@ -1,8 +1,10 @@
 from typing import Literal
 
-{{ enum.class_info.name }} = Literal{{ "%r" | format(enum.values|list|sort) }}
+{# Break ties by exact spelling before the stable case-insensitive sort. #}
+{% set values = enum.values|sort(case_sensitive=true)|sort %}
+{{ enum.class_info.name }} = Literal{{ "%r" | format(values) }}
 
-{{ enum.get_class_name_snake_case() | upper }}_VALUES: set[{{ enum.class_info.name }}] = { {% for v in enum.values|list|sort %}{{"%r"|format(v)}}, {% endfor %} }
+{{ enum.get_class_name_snake_case() | upper }}_VALUES: set[{{ enum.class_info.name }}] = { {% for v in values %}{{"%r"|format(v)}}, {% endfor %} }
 
 def check_{{ enum.get_class_name_snake_case() }}(value: {{ enum.get_instance_type_string() | as_unembedded_code }}) -> {{ enum.class_info.name}}:
     if value in {{ enum.get_class_name_snake_case() | upper }}_VALUES:
