@@ -6,6 +6,7 @@ from attr import evolve
 from openapi_python_client.parser.errors import PropertyError
 from openapi_python_client.parser.properties.float import FloatProperty
 from openapi_python_client.parser.properties.int import IntProperty
+from openapi_python_client.parser.properties.list_property import ListProperty
 from openapi_python_client.parser.properties.merge_properties import merge_properties
 from openapi_python_client.parser.properties.protocol import Value
 from openapi_python_client.parser.properties.schemas import Class
@@ -290,3 +291,17 @@ def test_merge_lists(int_property_factory, list_property_factory, string_propert
     )
 
     assert isinstance(merge_properties(list_prop_1, list_prop_3), PropertyError)
+
+
+def test_merge_lists_does_not_modify_inputs(any_property_factory, list_property_factory, string_property_factory):
+    # The same base list property can be merged into several allOf schemas, so merging must not change it
+    any_prop = any_property_factory()
+    string_prop = string_property_factory()
+    base_list_prop = list_property_factory(inner_property=any_prop)
+    list_prop_2 = list_property_factory(inner_property=string_prop)
+
+    merged = merge_properties(base_list_prop, list_prop_2)
+
+    assert isinstance(merged, ListProperty)
+    assert merged.inner_property == merge_properties(any_prop, string_prop)
+    assert base_list_prop.inner_property is any_prop

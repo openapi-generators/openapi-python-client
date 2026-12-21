@@ -143,3 +143,62 @@ class TestArraysWithPrefixItems:
         # (see: https://github.com/openapi-generators/openapi-python-client/pull/1130), is not really doing
         # tuple type validation-- the ordering of prefixItems is ignored, and instead all of the types are
         # simply treated as a union.
+
+
+@with_generated_client_fixture(
+    """
+components:
+  schemas:
+    CustomerEntity:
+      type: object
+      properties:
+        name: {"type": "string"}
+    TransactionEntity:
+      type: object
+      properties:
+        amount: {"type": "integer"}
+    PaginatedEnvelope:
+      type: object
+      properties:
+        data:
+          type: array
+          items: {}
+    PaginatedCustomerEnvelope:
+      allOf:
+        - $ref: "#/components/schemas/PaginatedEnvelope"
+        - type: object
+          properties:
+            data:
+              type: array
+              items: {"$ref": "#/components/schemas/CustomerEntity"}
+    PaginatedTransactionEnvelope:
+      allOf:
+        - $ref: "#/components/schemas/PaginatedEnvelope"
+        - type: object
+          properties:
+            data:
+              type: array
+              items: {"$ref": "#/components/schemas/TransactionEntity"}
+"""
+)
+@with_generated_code_imports(
+    ".models.CustomerEntity",
+    ".models.PaginatedCustomerEnvelope",
+    ".models.PaginatedEnvelope",
+    ".models.PaginatedTransactionEnvelope",
+    ".models.TransactionEntity",
+)
+class TestArraysMergedWithAllOf:
+    def test_each_schema_keeps_its_own_item_type(
+        self, PaginatedEnvelope, PaginatedCustomerEnvelope, PaginatedTransactionEnvelope
+    ):
+        assert_model_property_type_hint(PaginatedEnvelope, "data", "list[Any] | Unset")
+        assert_model_property_type_hint(PaginatedCustomerEnvelope, "data", "list[CustomerEntity] | Unset")
+        assert_model_property_type_hint(PaginatedTransactionEnvelope, "data", "list[TransactionEntity] | Unset")
+
+    def test_decode_encode(self, PaginatedTransactionEnvelope, TransactionEntity):
+        assert_model_decode_encode(
+            PaginatedTransactionEnvelope,
+            {"data": [{"amount": 1}]},
+            PaginatedTransactionEnvelope(data=[TransactionEntity(amount=1)]),
+        )

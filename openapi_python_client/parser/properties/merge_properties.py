@@ -84,7 +84,8 @@ def _merge_same_type(prop1: Property, prop2: Property) -> Property | PropertyErr
         inner_property = merge_properties(prop1.inner_property, prop2.inner_property)  # type: ignore
         if isinstance(inner_property, PropertyError):
             return PropertyError(detail=f"can't merge list properties: {inner_property.detail}")
-        prop1.inner_property = inner_property
+        # Make a copy instead of changing prop1, which may be shared by other schemas that use the same allOf base
+        prop1 = evolve(prop1, inner_property=inner_property)
 
     # For all other property types, there aren't any special attributes that affect validation, so just
     # apply the rules for common attributes like "description".
