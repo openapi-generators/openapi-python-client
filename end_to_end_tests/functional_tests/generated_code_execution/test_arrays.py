@@ -143,3 +143,66 @@ class TestArraysWithPrefixItems:
         # (see: https://github.com/openapi-generators/openapi-python-client/pull/1130), is not really doing
         # tuple type validation-- the ordering of prefixItems is ignored, and instead all of the types are
         # simply treated as a union.
+
+
+@with_generated_client_fixture(
+    """
+components:
+  schemas:
+    ModelWithNoAdditionalItems:
+      type: object
+      properties:
+        arrayProp:
+          type: array
+          prefixItems:
+            - type: string
+            - type: integer
+          items: false
+    ModelWithAnyItems:
+      type: object
+      properties:
+        arrayProp:
+          type: array
+          items: true
+    ModelWithPrefixAndAnyItems:
+      type: object
+      properties:
+        arrayProp:
+          type: array
+          prefixItems:
+            - type: string
+            - type: integer
+          items: true
+"""
+)
+@with_generated_code_imports(
+    ".models.ModelWithNoAdditionalItems",
+    ".models.ModelWithAnyItems",
+    ".models.ModelWithPrefixAndAnyItems",
+)
+class TestArraysWithBooleanItems:
+    def test_false_only_allows_prefix_items(self, ModelWithNoAdditionalItems):
+        assert_model_decode_encode(
+            ModelWithNoAdditionalItems,
+            {"arrayProp": ["a", 1]},
+            ModelWithNoAdditionalItems(array_prop=["a", 1]),
+        )
+
+    def test_true_allows_anything(self, ModelWithAnyItems):
+        assert_model_decode_encode(
+            ModelWithAnyItems,
+            {"arrayProp": ["a", 1]},
+            ModelWithAnyItems(array_prop=["a", 1]),
+        )
+
+    def test_prefix_items_with_true_allows_extra_types(self, ModelWithPrefixAndAnyItems):
+        assert_model_decode_encode(
+            ModelWithPrefixAndAnyItems,
+            {"arrayProp": ["a", 1, {"extra": True}]},
+            ModelWithPrefixAndAnyItems(array_prop=["a", 1, {"extra": True}]),
+        )
+
+    def test_type_hints(self, ModelWithNoAdditionalItems, ModelWithAnyItems, ModelWithPrefixAndAnyItems):
+        assert_model_property_type_hint(ModelWithNoAdditionalItems, "array_prop", "list[int | str] | Unset")
+        assert_model_property_type_hint(ModelWithAnyItems, "array_prop", "list[Any] | Unset")
+        assert_model_property_type_hint(ModelWithPrefixAndAnyItems, "array_prop", "list[Any | int | str] | Unset")
