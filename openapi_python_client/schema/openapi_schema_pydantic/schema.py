@@ -43,7 +43,7 @@ class Schema(BaseModel):
     oneOf: list[ReferenceOr["Schema"]] = Field(default_factory=list)
     anyOf: list[ReferenceOr["Schema"]] = Field(default_factory=list)
     schema_not: ReferenceOr["Schema"] | None = Field(default=None, alias="not")
-    items: ReferenceOr["Schema"] | None = None
+    items: StrictBool | ReferenceOr["Schema"] | None = None
     prefixItems: list[ReferenceOr["Schema"]] = Field(default_factory=list)
     properties: dict[UntrustedString, ReferenceOr["Schema"]] | None = None
     additionalProperties: bool | ReferenceOr["Schema"] | None = None

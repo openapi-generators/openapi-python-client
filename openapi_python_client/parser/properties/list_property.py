@@ -58,7 +58,7 @@ class ListProperty(PropertyProtocol):
         """
         from . import property_from_data  # noqa: PLC0415
 
-        if data.items is None and not data.prefixItems:
+        if not data.items and not data.prefixItems:
             return (
                 PropertyError(
                     data=data,
@@ -67,9 +67,10 @@ class ListProperty(PropertyProtocol):
                 schemas,
             )
 
-        items = data.prefixItems or []
+        items = list(data.prefixItems)
         if data.items:
-            items.append(data.items)
+            # `items: true` is equivalent to `items: {}`, `items: false` allows nothing beyond `prefixItems`
+            items.append(oai.Schema() if data.items is True else data.items)
 
         if len(items) == 1:
             inner_schema = items[0]
