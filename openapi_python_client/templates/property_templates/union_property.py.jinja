@@ -9,7 +9,9 @@ def _parse_{{ property.python_name }}(data: object) -> {{ property.get_type_stri
         return data
     {% endif %}
     {% set ns = namespace(contains_unmodified_properties = false) %}
-    {% for inner_property in property.inner_properties %}
+    {% set non_const = property.inner_properties | rejectattr("template", "equalto", "const_property.py.jinja") | list %}
+    {# `None` is handled above. Skip it if all other members are consts, so that a wrong value raises #}
+    {% for inner_property in property.inner_properties if not (property.inner_properties | length > 1 and non_const | length == 1 and inner_property.get_instance_type_string() == PythonCode("None")) %}
     {% import "property_templates/" + inner_property.template as inner_template %}
         {% if not inner_template.construct %}
             {% set ns.contains_unmodified_properties = true %}
