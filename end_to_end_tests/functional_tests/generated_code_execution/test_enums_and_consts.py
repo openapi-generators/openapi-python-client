@@ -273,6 +273,25 @@ class TestConst:
             MyModel.from_dict({"mustBeThirty": 29})
 
 
+@with_generated_client_fixture(
+    """
+components:
+  schemas:
+    MyModel:
+      type: object
+      properties:
+        notOk: {"const": false}
+"""
+)
+@with_generated_code_imports(".models.MyModel")
+class TestOptionalBooleanConst:
+    def test_decode_encode(self, MyModel):
+        assert MyModel.from_dict({"notOk": False}).to_dict() == {"notOk": False}
+        assert MyModel.from_dict({}).to_dict() == {}
+        with pytest.raises(ValueError):
+            MyModel.from_dict({"notOk": True})
+
+
 # The following tests of literal enums use basically the same specs as the tests above, but
 # the "literal_enums" option is enabled in the test configuration.
 
