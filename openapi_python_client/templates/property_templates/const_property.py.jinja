@@ -1,6 +1,12 @@
+{% macro check_type_for_construct(property, source) %}
+{# JSON has one number type, so `2` and `2.0` match the same const #}
+{% set type_string = property.get_instance_type_string() | as_unembedded_code %}
+isinstance({{ source }}, {{ "(int, float)" if type_string in ("int", "float") else type_string }})
+{%- endmacro %}
+
 {% macro construct(property, source) %}
 {{ property.python_name }} = cast({{ property.get_type_string() | as_unembedded_code }} , {{ source }})
-if {{ property.python_name }} != {{ property.value.python_code | as_unembedded_code }}{% if not property.required %}and not isinstance({{ property.python_name }}, Unset){% endif %}:
+if {{ property.python_name }} != {{ property.value.python_code | as_unembedded_code }}{% if not property.required %} and not isinstance({{ property.python_name }}, Unset){% endif %}:
     raise ValueError(f"{{ property.name | in_f_string_literal }} must match const {{ property.value.python_code | in_f_string_literal }}, got '{{'{' + property.python_name + '}' }}'")
 {%- endmacro %}
 
