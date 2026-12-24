@@ -81,9 +81,13 @@ def sanitize(value: str) -> str:
 
 def split_words(value: str) -> list[str]:
     """Split a string on words and known delimiters"""
-    if any(c.isupper() for c in value):
-        value = " ".join(re.split("([A-Z]?[a-z]+)", value))
-    return re.findall(rf"[^{re.escape(DELIMITERS)}]+", value)
+    words: list[str] = []
+    for part in re.findall(rf"[^{re.escape(DELIMITERS)}]+", value):
+        if any(c.isupper() for c in part):
+            words.extend(word for word in re.split("([A-Z]?[a-z]+)", part) if word)
+        else:
+            words.append(part)
+    return words
 
 
 RESERVED_WORDS = (set(dir(builtins)) | {"self", "true", "false", "datetime"}) - {
