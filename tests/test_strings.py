@@ -98,6 +98,12 @@ def test_snake_case_from_pascal_with_acronyms():
     assert strings.snake_case("S3Config") == "s3_config"
 
 
+def test_snake_case_preserves_numbers_in_separate_lowercase_words():
+    assert strings.snake_case("get_v2_abc") == "get_v2_abc"
+    assert strings.snake_case("get_v2_abc_deFgHij") == "get_v2_abc_de_fg_hij"
+    assert strings.snake_case("HTTPResponse-v2.user3") == "http_response_v2_user3"
+
+
 def test_snake_case_from_pascal_with_numbers():
     assert strings.snake_case("Response200") == "response_200"
     assert strings.snake_case("Response200WithContent") == "response_200_with_content"
