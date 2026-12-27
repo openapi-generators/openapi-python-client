@@ -47,6 +47,13 @@ If the directory to generate already exists, you'll get an error unless you use 
 
 You can use an OpenAPI file instead of a URL like `openapi-python-client generate --path location/on/disk/openapi.json`.
 
+If you have multiple Python versions, you can run the generator with the interpreter you used to install it.
+For example, if you installed it with `python3.13 -m pip`, use the module name with underscores after `-m`.
+
+`python3.13 -m openapi_python_client generate --path location/on/disk/openapi.json`
+
+For a `pipx` installation, use the `openapi-python-client` command shown above.
+
 ### Using custom templates
 
 This feature leverages Jinja2's [ChoiceLoader](https://jinja.palletsprojects.com/en/2.11.x/api/#jinja2.ChoiceLoader) and [FileSystemLoader](https://jinja.palletsprojects.com/en/2.11.x/api/#jinja2.FileSystemLoader). This means you do _not_ need to customize every template. Simply copy the template(s) you want to customize from [the default template directory](openapi_python_client/templates) to your own custom template directory (file names _must_ match exactly) and pass the template directory through the `custom-template-path` flag to the `generate` command:
