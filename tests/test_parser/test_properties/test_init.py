@@ -195,7 +195,7 @@ class TestStringBasedProperty:
     def test__string_based_property_binary_format(self, file_property_factory, config):
         name = "file_prop"
         required = True
-        data = oai.Schema.model_construct(type="string", schema_format="binary", default="a")
+        data = oai.Schema.model_construct(type="string", schema_format="binary", default=None)
 
         p, _ = property_from_data(
             name=name, required=required, data=data, schemas=Schemas(), config=config, parent_name=""
