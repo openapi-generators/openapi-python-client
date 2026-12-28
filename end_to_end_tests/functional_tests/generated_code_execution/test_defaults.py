@@ -21,6 +21,7 @@ components:
         dateProp: {"type": "string", "format": "date", "default": "2024-01-02"}
         dateTimeProp: {"type": "string", "format": "date-time", "default": "2024-01-02T03:04:05Z"}
         uuidProp: {"type": "string", "format": "uuid", "default": "07EF8B4D-AA09-4FFA-898D-C710796AFF41"}
+        nullProp: {"type": "null", "default": "None"}
         anyPropWithString: {"default": "b"}
         anyPropWithInt: {"default": 3}
         booleanWithStringTrue1: {"type": "boolean", "default": "True"}
@@ -42,8 +43,6 @@ components:
 )
 @with_generated_code_imports(".models.MyModel")
 class TestSimpleDefaults:
-    # Note, the null/None type is not covered here due to a known bug:
-    # https://github.com/openapi-generators/openapi-python-client/issues/1162
     def test_defaults_in_initializer(self, MyModel):
         instance = MyModel()
         assert instance == MyModel(
@@ -54,6 +53,7 @@ class TestSimpleDefaults:
             date_prop=datetime.date(2024, 1, 2),
             date_time_prop=datetime.datetime(2024, 1, 2, 3, 4, 5, tzinfo=datetime.UTC),
             uuid_prop=uuid.UUID("07EF8B4D-AA09-4FFA-898D-C710796AFF41"),
+            null_prop=None,
             any_prop_with_string="b",
             any_prop_with_int=3,
             boolean_with_string_true_1=True,

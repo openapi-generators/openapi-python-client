@@ -59,12 +59,15 @@ components:
             - type: boolean
             - type: integer
           default: "xxx"
+    WithBadNull:
+      properties:
+        badNull: {"type": "null", "default": "definitely not null"}
+    WithBadFile:
+      properties:
+        badFile: {"type": "string", "format": "binary", "default": "???"}
 """
 )
 class TestInvalidDefaultValues:
-    # Note, the null/None type, and binary strings (files), are not covered here due to a known bug:
-    # https://github.com/openapi-generators/openapi-python-client/issues/1162
-
     @pytest.mark.parametrize(
         ("model_name", "message"),
         [
@@ -82,6 +85,8 @@ class TestInvalidDefaultValues:
             ("WithBadEnum", "Value x is not valid for enum"),
             ("OverriddenEnumWithBadDefault", "Value x is not valid for enum"),
             ("UnionWithNoValidDefault", "Invalid int value"),
+            ("WithBadNull", "Value definitely not null is not valid, only None is allowed"),
+            ("WithBadFile", "File properties cannot have a default value"),
         ],
     )
     def test_bad_default_warning(self, model_name, message, generated_client):

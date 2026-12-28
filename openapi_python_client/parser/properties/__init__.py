@@ -80,7 +80,7 @@ def _string_based_property(
         return FileProperty.build(
             name=name,
             required=required,
-            default=None,
+            default=data.default,
             python_name=python_name,
             description=data.description,
             example=data.example,
@@ -269,10 +269,10 @@ def property_from_data(  # noqa: PLR0911, PLR0912
         )
     if data.type == oai.DataType.NULL:
         return (
-            NoneProperty(
+            NoneProperty.build(
                 name=name,
                 required=required,
-                default=None,
+                default=data.default,
                 python_name=strings.PythonIdentifier(value=name, prefix=config.field_prefix),
                 description=data.description,
                 example=data.example,
