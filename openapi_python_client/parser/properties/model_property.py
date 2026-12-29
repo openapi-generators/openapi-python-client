@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from itertools import chain
-from typing import Any, ClassVar, NamedTuple
+from typing import Any, ClassVar, NamedTuple, cast
 
 from attrs import define, evolve, field
 
@@ -10,8 +10,10 @@ from ... import schema as oai
 from ...strings import PythonIdentifier
 from ..errors import ParseError, PropertyError
 from .any import AnyProperty
+from .none import NoneProperty
 from .protocol import PropertyProtocol, Value, convert_example
 from .schemas import Class, ReferencePath, Schemas, parse_reference_path
+from .union import UnionProperty
 
 
 @define
@@ -221,6 +223,15 @@ def _resolve_naming_conflict(first: Property, second: Property, config: Config) 
     return None
 
 
+def _without_null(prop: Property) -> Property:
+    """Get the object out of a nullable object, since null can't be combined with the other parts of an allOf"""
+    if isinstance(prop, UnionProperty) and len(prop.inner_properties) == 2:
+        not_null = [inner for inner in prop.inner_properties if not isinstance(inner, NoneProperty)]
+        if len(not_null) == 1:
+            return cast("Property", not_null[0])
+    return prop
+
+
 class _PropertyData(NamedTuple):
     optional_props: list[Property]
     required_props: list[Property]
@@ -277,6 +288,7 @@ def _process_properties(  # noqa: PLR0912, PLR0911
             sub_model = schemas.classes_by_reference.get(ref_path)
             if sub_model is None:
                 return PropertyError(f"Reference {sub_prop.ref.get_untrusted_value()} not found")
+            sub_model = _without_null(sub_model)
             if not isinstance(sub_model, ModelProperty):
                 return PropertyError("Cannot take allOf a non-object")
             # Properties of allOf references first should be processed first
