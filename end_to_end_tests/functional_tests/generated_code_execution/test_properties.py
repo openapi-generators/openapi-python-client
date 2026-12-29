@@ -78,6 +78,46 @@ class TestRequiredAndOptionalProperties:
     """
 components:
   schemas:
+    NullableModel:
+      type: object
+      nullable: true
+      properties:
+        propA: {"type": "string"}
+      required: ["propA"]
+    ModelWithNullType:
+      type: ["object", "null"]
+      properties:
+        propB: {"type": "string"}
+    DerivedModel:
+      allOf:
+        - $ref: "#/components/schemas/NullableModel"
+        - $ref: "#/components/schemas/ModelWithNullType"
+        - type: object
+          properties:
+            propC: {"type": "string"}
+"""
+)
+@with_generated_code_imports(
+    ".models.DerivedModel",
+)
+class TestAllOfNullableObjects:
+    def test_properties_are_combined(self, DerivedModel):
+        assert_model_decode_encode(
+            DerivedModel,
+            {"propA": "a", "propB": "b", "propC": "c"},
+            DerivedModel(prop_a="a", prop_b="b", prop_c="c"),
+        )
+
+    def test_type_hints(self, DerivedModel):
+        assert_model_property_type_hint(DerivedModel, "prop_a", "str")
+        assert_model_property_type_hint(DerivedModel, "prop_b", "str | Unset")
+        assert_model_property_type_hint(DerivedModel, "prop_c", "str | Unset")
+
+
+@with_generated_client_fixture(
+    """
+components:
+  schemas:
     MyModel:
       type: object
       properties:
