@@ -31,6 +31,12 @@ if TYPE_CHECKING:
 {% set class_name = model.class_info.name %}
 {% set module_name = model.class_info.module_name %}
 
+{# Rename a local variable only if a property already uses its name #}
+{% set property_names = (model.required_properties + model.optional_properties) | map(attribute="python_name") | list %}
+{% set source_name = "_d" if "d" in property_names else "d" %}
+{% set cls_name = "_cls" if "cls" in property_names else "cls" %}
+{% set field_dict_name = "_field_dict" if "field_dict" in property_names else "field_dict" %}
+
 {% from "helpers.jinja" import docstring %}
 
 T = TypeVar("T", bound="{{ class_name }}")
@@ -105,14 +111,14 @@ if not isinstance({{source}}, Unset):
 {% endmacro %}
 
 {% macro _prepare_field_dict() %}
-field_dict: dict[str, Any] = {}
+{{ field_dict_name }}: dict[str, Any] = {}
 {% if model.additional_properties %}
 {% import "property_templates/" + model.additional_properties.template as prop_template %}
 {% if prop_template.transform %}
 for prop_name, prop in self.additional_properties.items():
-    {{ prop_template.transform(model.additional_properties, "prop", "field_dict[prop_name]", declare_type=false) | indent(4) }}
+    {{ prop_template.transform(model.additional_properties, "prop", field_dict_name + "[prop_name]", declare_type=false) | indent(4) }}
 {% else %}
-field_dict.update(self.additional_properties)
+{{ field_dict_name }}.update(self.additional_properties)
 {%- endif -%}
 {%- endif -%}
 {% endmacro %}
@@ -125,7 +131,7 @@ field_dict.update(self.additional_properties)
 
 {{ _prepare_field_dict() }}
 {% if model.required_properties | length > 0 or model.optional_properties | length > 0 %}
-field_dict.update({
+{{ field_dict_name }}.update({
     {% for property in model.required_properties + model.optional_properties %}
     {% if property.required %}
     "{{ property.name | in_double_quote_literal }}": {{ property.python_name }},
@@ -136,11 +142,11 @@ field_dict.update({
 {% for property in model.optional_properties %}
 {% if not property.required %}
 if {{ property.python_name }} is not UNSET:
-    field_dict["{{ property.name | in_double_quote_literal }}"] = {{ property.python_name }}
+    {{ field_dict_name }}["{{ property.name | in_double_quote_literal }}"] = {{ property.python_name }}
 {% endif %}
 {% endfor %}
 
-return field_dict
+return {{ field_dict_name }}
 {% endmacro %}
 
     def to_dict(self) -> dict[str, Any]:
@@ -172,17 +178,17 @@ return field_dict
 {% endif %}
 
     @classmethod
-    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+    def from_dict({{ cls_name }}: type[T], src_dict: Mapping[str, Any]) -> T:
     {% for lazy_import in model.lazy_imports | sort %}
         {{ lazy_import }} # noqa: PLC0415
     {% endfor %}
 {% if (model.required_properties or model.optional_properties or model.additional_properties) %}
-        d = dict(src_dict)
+        {{ source_name }} = dict(src_dict)
 {% for property in model.required_properties + model.optional_properties %}
     {% if property.required %}
-        {% set property_source = 'd.pop("' + (property.name | in_double_quote_literal) + '")' %}
+        {% set property_source = source_name + '.pop("' + (property.name | in_double_quote_literal) + '")' %}
     {% else %}
-        {% set property_source = 'd.pop("' + (property.name | in_double_quote_literal) + '", UNSET)' %}
+        {% set property_source = source_name + '.pop("' + (property.name | in_double_quote_literal) + '", UNSET)' %}
     {% endif %}
     {% import "property_templates/" + property.template as prop_template %}
     {% if prop_template.construct %}
@@ -193,7 +199,7 @@ return field_dict
 
 {% endfor %}
 {% endif %}
-        {{ module_name }} = cls(
+        {{ module_name }} = {{ cls_name }}(
 {% for property in model.required_properties + model.optional_properties %}
             {{ property.python_name }}={{ property.python_name }},
 {% endfor %}
@@ -213,13 +219,13 @@ return field_dict
     {% endif %}
     {% if prop_template and prop_template.construct %}
         additional_properties = {}
-        for prop_name, prop_dict in d.items():
+        for prop_name, prop_dict in {{ source_name }}.items():
             {{ prop_template.construct(model.additional_properties, "prop_dict") | indent(12) }}
             additional_properties[prop_name] = {{ model.additional_properties.python_name }}
 
         {{ module_name }}.additional_properties = additional_properties
     {% else %}
-        {{ module_name }}.additional_properties = d
+        {{ module_name }}.additional_properties = {{ source_name }}
     {% endif %}
 {% endif %}
         return {{ module_name }}
